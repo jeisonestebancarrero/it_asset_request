@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Acción del reporte -->
+    <record id="action_report_it_asset_request" model="ir.actions.report">
+        <field name="name">Comprobante</field>
+        <field name="model">it.asset.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">it_asset_request.report_it_asset_request_document</field>
+        <field name="report_file">it_asset_request.report_it_asset_request_document</field>
+        <field name="print_report_name">'Comprobante - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_it_asset_request"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Plantilla PDF -->
+    <template id="report_it_asset_request_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div style="margin-bottom: 20px;">
+                            <div style="border-bottom: 3px solid #6f4b69; padding-bottom: 10px; margin-bottom: 20px;">
+                                <h2 style="margin: 0; color: #2c2c2c;">Comprobante de Solicitud IT</h2>
+                                <p style="margin: 6px 0 0 0; color: #666;">
+                                    Documento de control y seguimiento de solicitud de activo tecnológico
+                                </p>
+                            </div>
+                        </div>
+
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 0 10px;">
+                            <tr>
+                                <td style="width: 48%; vertical-align: top;">
+                                    <div style="border: 1px solid #d9d9d9; border-radius: 8px; padding: 12px;">
+                                        <h4 style="margin-top: 0; margin-bottom: 10px; color: #6f4b69;">Información general</h4>
+                                        <p><strong>Referencia:</strong> <span t-out="o.name"/></p>
+                                        <p><strong>Fecha de solicitud:</strong> <span t-out="o.request_date"/></p>
+                                        <p><strong>Estado:</strong> <span t-out="dict(o._fields['state'].selection).get(o.state)"/></p>
+                                        <p><strong>Prioridad:</strong> <span t-out="dict(o._fields['priority'].selection).get(o.priority)"/></p>
+                                        <p><strong>Urgente:</strong> <span t-out="'Sí' if o.is_urgent else 'No'"/></p>
+                                    </div>
+                                </td>
+
+                                <td style="width: 4%;"></td>
+
+                                <td style="width: 48%; vertical-align: top;">
+                                    <div style="border: 1px solid #d9d9d9; border-radius: 8px; padding: 12px;">
+                                        <h4 style="margin-top: 0; margin-bottom: 10px; color: #6f4b69;">Solicitante</h4>
+                                        <p><strong>Nombre:</strong> <span t-out="o.employee_name"/></p>
+                                        <p><strong>Correo electrónico:</strong> <span t-out="o.employee_email or ''"/></p>
+                                        <p><strong>Tipo de activo:</strong> <span t-out="dict(o._fields['asset_type'].selection).get(o.asset_type)"/></p>
+                                        <p><strong>Costo estimado:</strong> <span t-out="'$ {:,.2f}'.format(o.estimated_cost or 0.0)"/></p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div style="margin-top: 15px; border: 1px solid #d9d9d9; border-radius: 8px; padding: 12px;">
+                            <h4 style="margin-top: 0; margin-bottom: 10px; color: #6f4b69;">Justificación</h4>
+                            <div style="min-height: 60px; color: #333;">
+                                <span t-out="o.justification or 'Sin justificación registrada.'"/>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 15px; border: 1px solid #d9d9d9; border-radius: 8px; padding: 12px;">
+                            <h4 style="margin-top: 0; margin-bottom: 10px; color: #6f4b69;">Gestión de aprobación</h4>
+                            <p><strong>Aprobado por:</strong> <span t-out="o.approved_by.name or 'Pendiente'"/></p>
+                            <p><strong>Fecha de aprobación:</strong> <span t-out="o.approval_date or 'Pendiente'"/></p>
+                            <p><strong>Resumen:</strong> <span t-out="o.display_name_info or ''"/></p>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 50%; text-align: center; padding-top: 40px;">
+                                        <div style="border-top: 1px solid #999; width: 80%; margin: 0 auto;"></div>
+                                        <p style="margin-top: 6px;">Firma solicitante</p>
+                                    </td>
+                                    <td style="width: 50%; text-align: center; padding-top: 40px;">
+                                        <div style="border-top: 1px solid #999; width: 80%; margin: 0 auto;"></div>
+                                        <p style="margin-top: 6px;">Firma aprobador</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menú principal del módulo -->
+    <menuitem id="menu_it_asset_request_root"
+              name="Solicitudes IT"
+              sequence="10"/>
+
+    <!-- Menú de gestión en backend -->
+    <menuitem id="menu_it_asset_request"
+              name="Solicitudes"
+              parent="menu_it_asset_request_root"
+              action="action_it_asset_request"
+              sequence="10"/>
+
+    <!-- Menú público para crear solicitudes -->
+    <record id="website_menu_asset_request_public" model="website.menu">
+        <field name="name">Solicitudes TI</field>
+        <field name="url">/asset-request</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" eval="50"/>
+    </record>
+
+    <!-- Menú público para consultar solicitudes -->
+    <record id="website_menu_asset_request_list" model="website.menu">
+        <field name="name">Mis Solicitudes</field>
+        <field name="url">/my/asset-requests</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" eval="60"/>
+    </record>
+
+</odoo>

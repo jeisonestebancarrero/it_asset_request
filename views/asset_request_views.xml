@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_it_asset_request_search" model="ir.ui.view">
+        <field name="name">it.asset.request.search</field>
+        <field name="model">it.asset.request</field>
+        <field name="arch" type="xml">
+            <search string="Buscar solicitudes IT">
+                <field name="name" string="Referencia"/>
+                <field name="employee_name" string="Empleado"/>
+                <field name="employee_email" string="Correo electrónico"/>
+                <field name="asset_type" string="Tipo de activo"/>
+                <field name="priority" string="Prioridad"/>
+                <field name="state" string="Estado"/>
+                <field name="request_date" string="Fecha de solicitud"/>
+
+                <separator/>
+
+                <filter string="Urgentes" name="filter_urgent" domain="[('is_urgent', '=', True)]"/>
+                <filter string="Enviadas" name="filter_submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Aprobadas" name="filter_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Rechazadas" name="filter_rejected" domain="[('state', '=', 'rejected')]"/>
+
+                <group expand="0" string="Agrupar por">
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tipo de activo" name="group_asset_type" context="{'group_by': 'asset_type'}"/>
+                    <filter string="Prioridad" name="group_priority" context="{'group_by': 'priority'}"/>
+                    <filter string="Fecha de solicitud" name="group_request_date" context="{'group_by': 'request_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_it_asset_request_list" model="ir.ui.view">
+        <field name="name">it.asset.request.list</field>
+        <field name="model">it.asset.request</field>
+        <field name="arch" type="xml">
+            <list string="Solicitudes IT" default_order="request_date desc, id desc">
+                <field name="name"/>
+                <field name="employee_name"/>
+                <field name="employee_email"/>
+                <field name="request_date"/>
+                <field name="asset_type"/>
+                <field name="priority"/>
+                <field name="estimated_cost"/>
+                <field name="state"/>
+                <field name="is_urgent"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_asset_request_form" model="ir.ui.view">
+        <field name="name">it.asset.request.form</field>
+        <field name="model">it.asset.request</field>
+        <field name="arch" type="xml">
+            <form string="Solicitud IT">
+                <header>
+                    <button name="action_submit"
+                            string="Enviar"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="it_asset_request.group_it_asset_request_user,it_asset_request.group_it_asset_request_manager"/>
+
+                    <button name="action_approve"
+                            string="Aprobar"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'submitted'"
+                            groups="it_asset_request.group_it_asset_request_manager"/>
+
+                    <button name="action_reject"
+                            string="Rechazar"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'submitted'"
+                            groups="it_asset_request.group_it_asset_request_manager"/>
+
+                    <button name="%(action_report_it_asset_request)d"
+                            string="Comprobante"
+                            type="action"
+                            class="btn-secondary"/>
+
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,rejected"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Información general">
+                            <field name="employee_name"/>
+                            <field name="employee_email"/>
+                            <field name="request_date"/>
+                            <field name="asset_type"/>
+                            <field name="priority"/>
+                        </group>
+
+                        <group string="Gestión">
+                            <field name="is_urgent"/>
+                            <field name="estimated_cost"/>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approval_date" readonly="1"/>
+                            <field name="display_name_info" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Detalle de solicitud">
+                            <group>
+                                <field name="justification"/>
+                                <field name="attachment" filename="attachment_name" widget="binary"/>
+                                <field name="attachment_name" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_asset_request" model="ir.actions.act_window">
+        <field name="name">Solicitudes IT</field>
+        <field name="res_model">it.asset.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="it_asset_request.view_it_asset_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cree una nueva solicitud de activo TI.
+            </p>
+            <p>
+                Gestione solicitudes internas de equipos, periféricos y licencias de software.
+            </p>
+        </field>
+    </record>
+</odoo>
